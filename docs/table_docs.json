@@ -1,0 +1,64 @@
+{
+  "raw.historical_earthquakes": {
+    "doc": "Initial Public Commons USGS snapshot for M4.5+ earthquakes. One imported row per source event ID.",
+    "columns": {
+      "event_id": "USGS preferred event identifier. Logical event key.",
+      "event_time": "Earthquake origin time in UTC.",
+      "updated_at": "Time of the source revision in UTC.",
+      "latitude": "WGS84 epicentre latitude in decimal degrees.",
+      "longitude": "WGS84 epicentre longitude in decimal degrees.",
+      "depth_km": "Hypocentre depth in kilometres. May be negative relative to the reference surface.",
+      "magnitude": "Preferred magnitude reported by USGS.",
+      "magnitude_type": "Preferred magnitude scale, for example mww or mb.",
+      "place": "Human-readable USGS place description.",
+      "event_type": "USGS event classification. The core retains earthquakes.",
+      "status": "USGS review or deletion status.",
+      "network": "USGS contributing network code.",
+      "ingested_at": "Ingestion timestamp for this source observation in UTC."
+    }
+  },
+  "raw.usgs_observations": {
+    "doc": "Append log of direct USGS observations, explicit deletions and completed-batch markers. Observations can recur across overlapping weekly requests.",
+    "columns": {
+      "event_id": "USGS preferred event identifier. Logical event key.",
+      "event_time": "Earthquake origin time in UTC.",
+      "updated_at": "Time of the source revision in UTC.",
+      "latitude": "WGS84 epicentre latitude in decimal degrees.",
+      "longitude": "WGS84 epicentre longitude in decimal degrees.",
+      "depth_km": "Hypocentre depth in kilometres. May be negative relative to the reference surface.",
+      "magnitude": "Preferred magnitude reported by USGS.",
+      "magnitude_type": "Preferred magnitude scale, for example mww or mb.",
+      "place": "Human-readable USGS place description.",
+      "event_type": "USGS event classification. The core retains earthquakes.",
+      "status": "USGS review or deletion status.",
+      "network": "USGS contributing network code.",
+      "tsunami": "USGS event tsunami flag. Null when unavailable.",
+      "significance": "USGS event significance score. Null when unavailable.",
+      "batch_as_of": "UTC end of the source request. An event ID of null marks a completed weekly source batch."
+    }
+  },
+  "core.earthquake_events": {
+    "doc": "Current M4.5+ earthquakes from the historical Commons snapshot and direct USGS observations. One current valid record per event ID, consolidated weekly.",
+    "columns": {
+      "event_id": "USGS preferred event identifier. Logical event key.",
+      "event_time": "Earthquake origin time in UTC.",
+      "updated_at": "Time of the source revision in UTC.",
+      "latitude": "WGS84 epicentre latitude in decimal degrees.",
+      "longitude": "WGS84 epicentre longitude in decimal degrees.",
+      "depth_km": "Hypocentre depth in kilometres. May be negative relative to the reference surface.",
+      "magnitude": "Preferred magnitude reported by USGS.",
+      "magnitude_type": "Preferred magnitude scale, for example mww or mb.",
+      "place": "Human-readable USGS place description.",
+      "event_type": "USGS event classification. The core retains earthquakes.",
+      "status": "USGS review or deletion status.",
+      "network": "USGS contributing network code.",
+      "ingested_at": "Ingestion timestamp for this source observation in UTC.",
+      "tsunami": "USGS event tsunami flag. Null when unavailable.",
+      "significance": "USGS event significance score. Null when unavailable.",
+      "source": "Provenance of the selected row, commons_usgs or usgs_fdsn.",
+      "source_url": "Official USGS event page built from the validated identifier.",
+      "data_as_of": "UTC end of the latest validated source request represented in this snapshot.",
+      "refresh_at": "UTC ingestion timestamp carried by the latest committed scheduled batch marker."
+    }
+  }
+}

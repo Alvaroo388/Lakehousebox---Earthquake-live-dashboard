@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1220">
+    <title>Earthquake Observatory</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M3 16h6l3-7 5 15 4-10 2 2h6"/></svg>
+            </span> Observatory</a>
+            <nav aria-label="Dashboard">
+                <a href="#overview">Overview</a><a href="#analytics">Analytics</a>
+                <a href="#explorer">Explorer</a><a href="#data-status">Data status</a>
+            </nav>
+            <span class="utc">UTC</span>
+        </div>
+    </header>
+    <main id="main">
+        <section id="overview" aria-labelledby="overview-title">
+            <div class="hero">
+                <div>
+                    <h1 id="overview-title">Earthquake Observatory</h1>
+                    <p>Global seismic intelligence powered by LakehouseBox.</p>
+                </div>
+                <div class="freshness">
+                    <span id="freshness" class="pill" data-state="waiting" role="status">Connecting to catalog</span>
+                    <p id="cutoff-label">Waiting for the latest data cutoff</p>
+                </div>
+            </div>
+            <div id="startup-error" class="notice" role="alert" hidden>
+                <span>The earthquake catalog could not be opened.</span> <button id="retry" type="button">Retry</button>
+            </div>
+            <form id="filters" class="panel filter-bar">
+                <label>Event period
+                    <select id="period">
+                        <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option>
+                        <option value="year">Last year</option><option value="all">All history</option>
+                        <option value="custom">Custom dates</option>
+                    </select>
+                </label>
+                <label class="custom" hidden>Start date (UTC)<input id="start" type="date"></label>
+                <label class="custom" hidden>End date (UTC)<input id="end" type="date"></label>
+                <label>Min. magnitude<input id="minimum" type="number" value="4.5" min="4.5" max="12" step="0.1"></label>
+                <label>Max. magnitude<input id="maximum" type="number" min="4.5" max="12" step="0.1" placeholder="Any"></label>
+                <label>Min. depth (km)<input id="shallow" type="number" min="-100" step="any" placeholder="Any"></label>
+                <label>Max. depth (km)<input id="deep" type="number" min="-100" step="any" placeholder="Any"></label>
+                <button class="primary" id="apply-filters" type="button">Apply filters</button>
+                <button id="reset-filters" type="button">Reset</button>
+                <p id="filter-info" class="filter-info" role="status"></p>
+            </form>
+
+            <section class="metrics" aria-label="Overview metrics" id="metrics" aria-busy="true">
+                <article class="panel metric"><p>Earthquakes</p><strong id="event-count">—</strong><small>Within selected filters</small></article>
+                <article class="panel metric"><p>Strongest event</p><strong id="strongest" class="emphasis">—</strong><small>Preferred magnitude</small></article>
+                <article class="panel metric"><p>Mean magnitude</p><strong id="mean-magnitude">—</strong><small>Mixed magnitude types</small></article>
+                <article class="panel metric"><p>Mean depth</p><strong id="mean-depth">—</strong><small>Hypocentre depth</small></article>
+                <article class="panel metric"><p>Major events</p><strong id="major-count">—</strong><small>Magnitude 6.0 and above</small></article>
+                <article class="panel metric"><p>Weekly change</p><strong id="weekly-change">—</strong><small id="weekly-label">Last two complete UTC weeks</small></article>
+            </section>
+
+            <div class="overview-grid">
+                <section class="panel map-panel" id="map-panel" aria-labelledby="map-title">
+                    <div class="panel-heading">
+                        <div><h2 id="map-title">Global seismic map</h2><p id="map-count" role="status">Loading observations…</p></div>
+                        <button id="use-extent" type="button">Filter to view</button>
+                    </div>
+                    <div id="map-wrap" class="map-wrap">
+                        <canvas id="map" tabindex="0" aria-label="World earthquake map. Use arrow keys to pan and plus or minus to zoom. Event details are also available in the explorer."></canvas>
+                        <div class="map-controls" aria-label="Zoom controls">
+                            <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+                            <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+                            <button id="map-reset" type="button" aria-label="Reset world view">⌂</button>
+                        </div>
+                        <div id="map-tooltip" class="tooltip" hidden></div>
+                        <span class="map-credit">Natural Earth</span>
+                    </div>
+                    <footer class="legend" aria-label="Marker legend">
+                        <span><i class="swatch low"></i> M4.5–5.9</span>
+                        <span><i class="swatch medium"></i> M6–6.9</span>
+                        <span><i class="swatch high"></i> M7+</span>
+                        <span><i class="swatch cluster"></i> Cluster</span>
+                        <span class="legend-note">Larger circles indicate stronger events.</span>
+                    </footer>
+                </section>
+                <section class="panel recent-panel" id="recent-panel" aria-labelledby="recent-title">
+                    <div class="panel-heading"><div><h2 id="recent-title">Recent earthquakes</h2><p>Latest matches in UTC</p></div></div>
+                    <ul id="recent" class="event-list"><li class="empty">Loading observations…</li></ul>
+                    <a class="panel-link" href="#explorer">Open event explorer <span aria-hidden="true">→</span></a>
+                </section>
+            </div>
+        </section>
+
+        <section id="analytics" aria-labelledby="analytics-title">
+            <div class="section-title"><h2 id="analytics-title">Historical analytics</h2><p>Activity and distributions for the selected period.</p></div>
+            <div class="analysis-grid">
+                <article class="panel wide">
+                    <div class="panel-heading">
+                        <div><h3>Earthquakes over time</h3><p>Event counts by UTC period</p></div>
+                        <label class="inline-label">Group by <select id="resolution"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option></select></label>
+                    </div>
+                    <div id="timeline" class="chart"></div>
+                </article>
+                <article class="panel"><div class="panel-heading"><div><h3>Magnitude distribution</h3><p>Preferred magnitude</p></div></div><div id="magnitude-chart" class="chart"></div></article>
+                <article class="panel"><div class="panel-heading"><div><h3>Depth distribution</h3><p>Hypocentre depth in kilometres</p></div></div><div id="depth-chart" class="chart"></div></article>
+                <article class="panel"><div class="panel-heading"><div><h3>Magnitude and depth</h3><p>Deterministic sample of up to 450 events</p></div></div><div id="scatter" class="chart"></div></article>
+                <article class="panel"><div class="panel-heading"><div><h3>Activity by longitude</h3><p>Equal-width geographic bands</p></div></div><div id="region-chart" class="chart"></div></article>
+                <article class="panel"><div class="panel-heading"><div><h3>Strongest earthquakes</h3><p>Leading events in the selection</p></div></div><ul id="ranking" class="event-list"></ul></article>
+                <article class="panel"><div class="panel-heading"><div><h3>Period comparison</h3><p>Immediately preceding interval of equal duration</p></div></div><div id="comparison" class="chart"></div></article>
+            </div>
+        </section>
+
+        <section id="explorer" aria-labelledby="explorer-title">
+            <div class="section-title"><h2 id="explorer-title">Earthquake explorer</h2><p>Inspect individual observations and export matching records.</p></div>
+            <div class="panel explorer">
+                <form id="explorer-controls">
+                    <label class="search">Search events<input id="search" type="search" maxlength="160" placeholder="Location or event ID"></label>
+                    <label>Sort by<select id="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="strongest">Strongest first</option><option value="deepest">Deepest first</option></select></label>
+                    <button class="primary" id="export" type="button">Download CSV</button>
+                </form>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Earthquake records">
+                    <table>
+                        <thead><tr><th scope="col">Location / Event ID</th><th scope="col">Time (UTC)</th><th scope="col">Magnitude</th><th scope="col">Depth (km)</th><th scope="col">Latitude, longitude</th><th scope="col">Review</th><th scope="col">Tsunami flag</th><th scope="col">Source</th></tr></thead>
+                        <tbody id="events"><tr><td colspan="8">Loading observations…</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <span id="pagination" role="status">Waiting for records</span>
+                    <div><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button></div>
+                </div>
+                <p id="export-state" class="export-state" role="status"></p>
+            </div>
+        </section>
+
+        <section id="data-status" aria-labelledby="status-title">
+            <div class="section-title"><h2 id="status-title">Data and pipeline status</h2><p>Coverage, source attribution and refresh cadence.</p></div>
+            <div class="panel status-panel">
+                <dl id="status-list">
+                    <div><dt>Historical coverage</dt><dd id="coverage">—</dd></div>
+                    <div><dt>Latest stored earthquake</dt><dd id="latest-event">—</dd></div>
+                    <div><dt>Latest event in selection</dt><dd id="latest-selection">—</dd></div>
+                    <div><dt>Last successful USGS ingest</dt><dd id="last-refresh">—</dd></div>
+                    <div><dt>Stored unique events</dt><dd id="stored-count">—</dd></div>
+                    <div><dt>Refresh cadence</dt><dd>Weekly · Monday 06:00 UTC</dd></div>
+                </dl>
+                <p>Earthquake observations from the U.S. Geological Survey Earthquake Hazards Program and LakehouseBox Public Commons. Basemap data from Natural Earth.</p>
+                <p class="notice-text">For historical analysis. This dashboard does not provide real-time observations, predictions or emergency warnings.</p>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">Earthquake Observatory <span>Apache Iceberg · DuckDB · LakehouseBox</span></footer>
+    <dialog id="detail">
+        <div class="dialog-heading"><h2>Earthquake details</h2><button id="close-detail" type="button" aria-label="Close details">Close</button></div>
+        <div id="detail-body" aria-live="polite"></div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

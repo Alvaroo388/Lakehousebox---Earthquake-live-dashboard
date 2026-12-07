@@ -1,0 +1,8 @@
+.env
+.env.*
+*.duckdb
+*.duckdb.wal
+*.parquet
+__pycache__/
+.local/
+artifact/artifact.json

@@ -1,0 +1,25 @@
+version: 1
+catalogs:
+  earthquakes:
+    public: false
+    default_format_version: 2
+    migrations: sql/migrations
+    agents_md: docs/AGENTS.md
+    table_docs: docs/table_docs.json
+    sinks:
+      usgs_weekly:
+        table: raw.usgs_observations
+        sql: sql/ingestion/usgs.sql
+        engine: "2.0"
+        every: 7d
+        offset: 102h
+        paused: false
+      consolidate_weekly:
+        table: core.earthquake_events
+        sql: sql/transformations/consolidate.sql
+        engine: "2.0"
+        every: 7d
+        offset: 6150m
+        mode: replace
+        min_rows: 185000
+        paused: false
