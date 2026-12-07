@@ -2,6 +2,28 @@ function wrap(longitude) {
     return ((longitude + 180) % 360 + 360) % 360 - 180;
 }
 
+export function unwrapRing(ring, reference = ring[0][0]) {
+    let previous = reference;
+    return ring.map(([longitude, latitude]) => {
+        previous += wrap(longitude - previous);
+        return [previous, latitude];
+    });
+}
+
+function prepareLand(polygons) {
+    return polygons.map(polygon => {
+        const outer = unwrapRing(polygon[0]);
+        const west = Math.min(...outer.map(point => point[0]));
+        const east = Math.max(...outer.map(point => point[0]));
+        const rings = [outer, ...polygon.slice(1).map(ring => unwrapRing(ring, (west + east) / 2))];
+        const winding = outer.at(-1)[0] - outer[0][0];
+        if (Math.abs(winding) < 180) return { west, east, rings, fills: rings };
+        const pole = outer[0][1] > 0 ? 90 : -90;
+        const cap = [...outer, [outer.at(-1)[0], pole], [outer[0][0], pole], outer[0]];
+        return { west, east, rings, fills: [cap, ...rings.slice(1)] };
+    });
+}
+
 export function seismicMap({ canvas, tooltip, onView, onEvent, onCluster }) {
     const ctx = canvas.getContext('2d');
     let width = 0;
@@ -29,25 +51,28 @@ export function seismicMap({ canvas, tooltip, onView, onEvent, onCluster }) {
 
     function drawLand() {
         const halfWidth = width / (2 * scale());
-        const first = Math.ceil((center.lon - halfWidth - 180) / 360);
-        const last = Math.floor((center.lon + halfWidth + 180) / 360);
         ctx.fillStyle = '#1e3549';
         ctx.strokeStyle = '#38556d';
         ctx.lineWidth = .65;
-        for (let copy = first; copy <= last; copy++) {
-            ctx.beginPath();
-            for (const polygon of polygons) {
-                for (const ring of polygon) {
-                    if (!ring.length) continue;
-                    ctx.moveTo(x(ring[0][0] + copy * 360), y(ring[0][1]));
+        for (const polygon of polygons) {
+            const first = Math.ceil((center.lon - halfWidth - polygon.east) / 360);
+            const last = Math.floor((center.lon + halfWidth - polygon.west) / 360);
+            function trace(rings, copy, close) {
+                ctx.beginPath();
+                for (const ring of rings) {
+                    ctx.moveTo(x(ring[0][0] + 360 * copy), y(ring[0][1]));
                     for (let i = 1; i < ring.length; i++) {
-                        ctx.lineTo(x(ring[i][0] + copy * 360), y(ring[i][1]));
+                        ctx.lineTo(x(ring[i][0] + 360 * copy), y(ring[i][1]));
                     }
-                    ctx.closePath();
+                    if (close) ctx.closePath();
                 }
             }
-            ctx.fill('evenodd');
-            ctx.stroke();
+            for (let copy = first; copy <= last; copy++) {
+                trace(polygon.fills, copy, true);
+                ctx.fill('evenodd');
+                trace(polygon.rings, copy, false);
+                ctx.stroke();
+            }
         }
     }
 
@@ -206,7 +231,7 @@ export function seismicMap({ canvas, tooltip, onView, onEvent, onCluster }) {
         get zoomLevel() { return zoom; },
         zoom: changeZoom,
         reset() { zoom = 1; move(0, 0); notify(); },
-        setLand(value) { polygons = value; draw(); },
+        setLand(value) { polygons = prepareLand(value); draw(); },
         setPoints(value) { points = value; draw(); }
     };
 }

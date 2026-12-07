@@ -9,12 +9,16 @@ Explore worldwide M4.5+ earthquake observations, compare historical activity and
 ![DuckDB](https://img.shields.io/badge/DuckDB-2.0-FFE45C)
 ![USGS](https://img.shields.io/badge/USGS-FDSN%20catalog-417C61)
 
+![Earthquake Observatory's populated worldwide seismic map, clustered epicentres and recent USGS events](docs/images/seismic-map.jpg)
+
 ## Dashboard
 
 - Pan and zoom the global seismic map, inspect clusters and apply a viewport filter to the dashboard.
 - Compare complete UTC weeks and inspect time series, magnitude and depth distributions, geographic bands and leading events.
 - Filter by date, magnitude and depth. Search and sort the event explorer, inspect origin details and export all filtered results as CSV.
 - Review the observed coverage, ingestion timestamp and latest earthquake. Relative date filters use the last reliable data cutoff.
+
+[View the historical analytics screenshot](docs/images/historical-analytics.jpg)
 
 ## Architecture
 

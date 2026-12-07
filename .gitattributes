@@ -1,0 +1,2 @@
+# Keep LakehouseBox SQL migration checksums stable across Windows and Linux.
+*.sql text eol=lf

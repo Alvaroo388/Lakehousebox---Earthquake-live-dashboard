@@ -403,7 +403,7 @@ async function download() {
             set('export-state', `Prepared ${number(exported)} matching records…`);
         }
         if (exported && !(await save())) { set('export-state', 'CSV export canceled.'); return; }
-        set('export-state', `Exported ${number(exported)} matching records in ${part} CSV ${part === 1 ? 'file' : 'files'}.`);
+        set('export-state', `Exported ${number(exported)} matching ${exported === 1 ? 'record' : 'records'} in ${part} CSV ${part === 1 ? 'file' : 'files'}.`);
     } catch { set('export-state', 'CSV export failed. Try again or narrow the selection.'); }
     finally { if (exportVersion === explorerVersion) button.disabled = false; }
 }

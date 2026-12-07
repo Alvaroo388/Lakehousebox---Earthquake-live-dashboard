@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as app from '../artifact/page/queries.js';
+import { unwrapRing } from '../artifact/page/map.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const fixture = `
@@ -115,4 +116,9 @@ test('filter buttons work in the Artifact sandbox and do not shadow form methods
     assert.match(form, /id="apply-filters" type="button"/);
     assert.match(form, /id="reset-filters" type="button"/);
     assert.doesNotMatch(form, /(?:id|name)="(?:reset|submit|reportValidity)"/);
+});
+
+test('coastlines crossing the date line use the nearest world copy', () => {
+    const ring = [[179, 52], [-179, 51], [-178, 52], [179, 52]];
+    assert.deepEqual(unwrapRing(ring), [[179, 52], [181, 51], [182, 52], [179, 52]]);
 });
